@@ -5,6 +5,7 @@ from part_a_ingest import fetch_all
 from mock_api import MockTicketAPI
 import hashlib
 from schema_check import report_rows
+import random
 df = pd.read_csv("data/raw_subscribers.csv", dtype=str, keep_default_na=False)
 MISSING = {"", "NA", "null", "None"}
 
@@ -221,8 +222,31 @@ def main():
     clean_strings = pd.read_csv("data/clean/subscribers.csv", dtype=str, keep_default_na=False)
     rows = report_rows("raw", raw.to_dict("records")) + report_rows("clean", clean_strings.to_dict("records"))
     pd.DataFrame(rows, columns=["stage", "field", "rule", "violations"]).to_csv("outputs/validation_report.csv", index=False)
+    imputation_experiment(subs)
     print(log)
 
 
+
+
+def imputation_experiment(subs, path="outputs/imputation_experiment.csv"):
+    pool = subs[~subs["monthly_charges_inr_imputed"]].sort_values("subscriber_id").reset_index(drop=True)
+    n = len(pool)
+    rng = random.Random(7)
+    hidden = rng.sample(range(n), 200)
+    test = pool.loc[hidden]
+    rest = pool.drop(index=hidden)
+    true = test["monthly_charges_inr"]
+    mean_pred = rest["monthly_charges_inr"].mean()
+    median_pred = rest["monthly_charges_inr"].median()
+    plan_median = rest.groupby("plan_id")["monthly_charges_inr"].median()
+    plan_pred = test["plan_id"].map(plan_median)
+    rows = [
+        ("global_mean", float((true - mean_pred).abs().mean())),
+        ("global_median", float((true - median_pred).abs().mean())),
+        ("plan_median", float((true - plan_pred).abs().mean())),
+    ]
+    pd.DataFrame(rows, columns=["strategy", "mae_inr"]).to_csv(path, index=False)
+    return rows
+
 if __name__ == "__main__":
-    main()
+    main() 
