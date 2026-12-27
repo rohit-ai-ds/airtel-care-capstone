@@ -1,0 +1,6 @@
+test_id,description,statistic,df,p_value,decision
+T1,One-sample: mean resolution time equals 24 hours,7.3042,3491,3.43919e-13,reject_H0
+T2,Two-sample: weekday vs weekend mean resolution time,-1.3413,3490,0.179904,fail_to_reject_H0
+T3,Paired: agent hours before minus after training,4.819,29,4.19497e-05,reject_H0
+T4,One-way ANOVA: mean resolution time across four metro cities,12.3812,3,4.96393e-08,reject_H0
+T5,Chi-square: channel mix independent of city,42.3908,6,1.5393e-07,reject_H0
